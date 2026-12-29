@@ -1,0 +1,422 @@
+# Signatures proven against recordings of real software. Written by factory/factory.py accept.
+# Each block names the probe it extends, the images and tags it was tested on, and their digests.
+
+# BEGIN werkzeug
+# tested: werkzeug:2.3.8 tokmap-factory/werkzeug@sha256:c3484941c2e04f08c8ce61ba3644dfa5b597bbbf9e9b8192b5534b5d46b84f24
+# tested: werkzeug:3.0.6 tokmap-factory/werkzeug@sha256:0c103795ebd0f025f4251045fa0dee86186972de2521d9ec90a18eb6730e13a2
+# tested: werkzeug:3.1.3 tokmap-factory/werkzeug@sha256:8bb9f7be3bcf01639951fdbe57be13e3de32fe4d4035f01bfed3ab002ced2251
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\nServer: Werkzeug/(\d+(?:\.\d+)*) Python/|s p/Werkzeug/ v/$1/
+Signatures TCP HttpHead
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\nServer: Werkzeug/(\d+(?:\.\d+)*) Python/|s p/Werkzeug/ v/$1/
+Signatures TCP HttpMissing
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\nServer: Werkzeug/(\d+(?:\.\d+)*) Python/|s p/Werkzeug/ v/$1/
+# END werkzeug
+
+# BEGIN werkzeug-debug
+# tested: werkzeug-debug:2.3.8 tokmap-factory/werkzeug@sha256:5cd97fedce3079eb7d8e601adab199b5137693c7bf2ed4ebc98f7e920b4334f8
+# tested: werkzeug-debug:3.0.6 tokmap-factory/werkzeug@sha256:c528c70d9957ad63852e170e75799e1e3d3e2eaba3f5a373967f1be1c8830239
+# tested: werkzeug-debug:3.1.3 tokmap-factory/werkzeug@sha256:bc2ff6ab1abf973c9a3939acc6303df817c52091d145a580734efbc94a3de57d
+Signatures TCP HttpConsole
+match http m|^HTTP/\d+\.\d+ 200 OK\r\nServer: Werkzeug/(\d+(?:\.\d+)*) Python/[\d.]+\r\n.*?<title>Console // Werkzeug Debugger</title>|s p/Werkzeug/ v/$1/ i/debugger console exposed/
+# END werkzeug-debug
+
+# BEGIN caddy
+# tested: caddy:2.11.7 caddy@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e
+# tested: caddy:2.11.8 caddy@sha256:4fcafa98afd1c2e642e353e3c5cf9ddbe892fcee14bc990e7ba2c5b78e51f9cf
+Signatures TCP HttpMissing
+match http m|^HTTP/[^\r\n]*\r\n(?:[^\r\n]+\r\n)*?Server: Caddy\r\n|s p/Caddy/
+# END caddy
+
+# BEGIN docker.dragonflydb.io/dragonflydb/dragonfly
+# tested: docker.dragonflydb.io/dragonflydb/dragonfly:v1.24.0 docker.dragonflydb.io/dragonflydb/dragonfly@sha256:9d7fbf70085b5bb13570e2a4019cc14e6bf74576eec339de89c6aeda7025c847
+# tested: docker.dragonflydb.io/dragonflydb/dragonfly:v1.25.1 docker.dragonflydb.io/dragonflydb/dragonfly@sha256:d40f3373dc65fa72a85df26194e99cd442bab741430e6c7f57456b0d7e2cdc88
+Signatures TCP RedisInfo
+match redis m|^.*?dragonfly_version:df-v(\d+(?:\.\d+)*)\r\n|s p/Dragonfly/ v/$1/
+Signatures TCP HttpMetrics
+match redis m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?dragonfly.*?version="df-v(\d+(?:\.\d+)*)"\} 1\n|s p/Dragonfly/ v/$1/
+# END docker.dragonflydb.io/dragonflydb/dragonfly
+
+# BEGIN getmeili/meilisearch
+# tested: getmeili/meilisearch:v1.10.3 getmeili/meilisearch@sha256:9d1b9b02fe6c68f60b54ce40092d8078f051b9341c400c90f907607636b7c9c1
+# tested: getmeili/meilisearch:v1.11.3 getmeili/meilisearch@sha256:6f8f1fc29d1ff67b4d8d503bb4e0a69b55c8d42600decafde951344218193a27
+# tested: getmeili/meilisearch:v1.12.0 getmeili/meilisearch@sha256:27f831c41cb735a9c2314b61a33a14552367af6b3e4bcf840f21fd0e64e37a8a
+Signatures TCP HttpVersion
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?"pkgVersion":"(\d+(?:\.\d+)*)"\}|s p/Meilisearch/ v/$1/
+# END getmeili/meilisearch
+
+# BEGIN ghcr.io/ferretdb/ferretdb
+# tested: ghcr.io/ferretdb/ferretdb:1.23.1 ghcr.io/ferretdb/ferretdb@sha256:c6184903baa70099f8763069315856049538597c41d67c834fc4a627f78525f5
+# tested: ghcr.io/ferretdb/ferretdb:1.24.0 ghcr.io/ferretdb/ferretdb@sha256:e4e442895ae2aaf8284db3d012c8d0e1c84d6f353d16678a0d3edf6d7e81d624
+Signatures TCP MongoBuildInfo
+match mongodb m|^.*?ferretdbVersion\x00\x08\x00\x00\x00v(\d+(?:\.\d+)*)\x00|s p/FerretDB/ v/$1/
+# END ghcr.io/ferretdb/ferretdb
+
+# BEGIN grafana/grafana
+# tested: grafana/grafana:11.2.2 grafana/grafana@sha256:d5133220d770aba5cb655147b619fa8770b90f41d8489a821d33b1cd34d16f89
+# tested: grafana/grafana:11.3.1 grafana/grafana@sha256:fa801ab6e1ae035135309580891e09f7eb94d1abdbd2106bdc288030b028158c
+Signatures TCP HttpApiHealth
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?\r\n\r\n\{\n  "database": "\w+",\n  "version": "(\d+(?:\.\d+)*)",\n  "commit": "|s p/Grafana/ v/$1/
+# END grafana/grafana
+
+# BEGIN mariadb
+# tested: mariadb:12.3.2 mariadb@sha256:a02fe89cb597d4375812b2eac90cf9d0775d4686daa7f7cc750ebbcad7525bbc
+# tested: mariadb:12.3.3 mariadb@sha256:d46e102fa8b9b72bfcdeb56f9dd538742092119dc8b11f31fe662605cd234cd9
+Signatures TCP Empty
+match mysql m|^Z\x00\x00\x00\n(\d+(?:\.\d+)*)-MariaDB|s p/MariaDB/ v/$1/
+Signatures TCP HttpRoot
+match mysql m|^Z\x00\x00\x00\n(\d+(?:\.\d+)*)-MariaDB|s p/MariaDB/ v/$1/
+Signatures TCP Lines
+match mysql m|^Z\x00\x00\x00\n(\d+(?:\.\d+)*)-MariaDB|s p/MariaDB/ v/$1/
+# END mariadb
+
+# BEGIN memcached
+# tested: memcached:1.6.43 memcached@sha256:983a925a6f47ffcce7adfe00e5f16b229af7311f4d418ae5cd8efd93f0246ae4
+# tested: memcached:1.6.44 memcached@sha256:deae07c1fce831887ffb24f5cc68cde691916c31782746bd994635b0ec3b90bb
+Signatures TCP MemcachedVersion
+match memcached m|^VERSION (\d+(?:\.\d+)*)\r\n|s p/memcached/ v/$1/
+# END memcached
+
+# BEGIN mongo
+# tested: mongo:8.3.13 mongo@sha256:e16e606f792ea89d2b4907b54e5e31eb86a7a23e27231dce3a982cc8f2d73cd2
+# tested: mongo:9.0.2 mongo@sha256:f5c6240ae8fccc21cf75acc6462929b3394a7a5a7abd934b6b0e7ada5eb5fe95
+Signatures TCP MongoBuildInfo
+match mongodb m|^(?=.*?tcmalloc-google)(?=.*?wiredTiger).*?\x00\x00\x00(\d+(?:\.\d+)*)\x00|s p/MongoDB/ v/$1/
+# END mongo
+
+# BEGIN mysql
+# tested: mysql:26.7.0 mysql@sha256:625f74ddf93652d9d0f8d4ea7d741b9189554a5e96d27bb770abd0902d89c6e3
+# tested: mysql:9.7.4 mysql@sha256:df90258da46f6e7ff8574ff84f17618aba0765cac749928299c69fd4e7cb8ad8
+Signatures TCP Empty
+match mysql m|^(?=.*?caching_sha2_password).*?\x00\x00\x00\n(\d+(?:\.\d+)*)\x00|s p/MySQL/ v/$1/
+Signatures TCP HttpRoot
+match mysql m|^(?=.*?caching_sha2_password).*?\x00\x00\x00\n(\d+(?:\.\d+)*)\x00|s p/MySQL/ v/$1/
+Signatures TCP Lines
+match mysql m|^(?=.*?caching_sha2_password).*?\x00\x00\x00\n(\d+(?:\.\d+)*)\x00|s p/MySQL/ v/$1/
+# END mysql
+
+# BEGIN neo4j
+# tested: neo4j:5.24.2 neo4j@sha256:2e7e4eea5bc1eec581a3097c018dfeb3747f3638e67a963c10554825c31c1425
+# tested: neo4j:5.25.1 neo4j@sha256:ca5da0c4cb596a9e9097aad8c79c10156f0c6261faa2ddcc74183a1e552554ed
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?"neo4j_version":"(\d+(?:\.\d+)*)",|s p/Neo4j/ v/$1/
+# END neo4j
+
+# BEGIN nginx
+# tested: nginx:1.24.0 nginx@sha256:f6daac2445b0ce70e64d77442ccf62839f3f1b4c24bf6746a857eff014e798c8
+# tested: nginx:1.26.2 nginx@sha256:43a626425e38f1d80cd17303c5d44b5f5b22b8b10d0c0f1e50b047cf4e1ad5dd
+# tested: nginx:1.27.3 nginx@sha256:bc2f6a7c8ddbccf55bdb19659ce3b0a92ca6559e86d42677a5a02ef6bda2fcef
+# tested: nginx:1.31.6 nginx@sha256:60f0d4e986561e08804f75c211dcaf7fc5455699eada29f42cbe8a0a7253dd86
+# tested: nginx:1.31.7 nginx@sha256:8632b3314d74c61f0e27f59055bab13f7793b988c94c090154d867bc29e0f39b
+Signatures TCP TlsClientHello
+match http m|^HTTP/\d+\.\d+ \d+ Bad Request.*?Server: nginx/(\d+(?:\.\d+)*)\r\n|s p/nginx/ v/$1/
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\nServer: nginx/(\d+(?:\.\d+)*)\r\n|s p/nginx/ v/$1/
+Signatures TCP HttpMissing
+match http m|^HTTP/\d+\.\d+ \d+ Not Found\r\nServer: nginx/(\d+(?:\.\d+)*)\r\n|s p/nginx/ v/$1/
+# END nginx
+
+# BEGIN ollama/ollama
+# tested: ollama/ollama:0.4.7 ollama/ollama@sha256:55977eb618082df0f81ea197a75dc1710e54524f2ef71fa1a8b83cc0148b6e2f
+# tested: ollama/ollama:0.5.4 ollama/ollama@sha256:18bfb1d605604fd53dcad20d0556df4c781e560ebebcd923454d627c994a0e37
+Signatures TCP HttpApiVersion
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?\r\n\r\n\{"version":"(\d+(?:\.\d+)*)[^"]*"\}$|s p/Ollama/ v/$1/
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?\r\n\r\nOllama is running$|s p/Ollama/
+# END ollama/ollama
+
+# BEGIN opensearchproject/opensearch
+# tested: opensearchproject/opensearch:2.17.1 opensearchproject/opensearch@sha256:1193b7c29c5d63028523728243cc4da047ac49f697a8f8105e5aeee2f89bcc4c
+# tested: opensearchproject/opensearch:2.18.0 opensearchproject/opensearch@sha256:7f6fa1efee8f39e94ca30a0a31f95d866c8a99f25a86e6cf6691142d1eab4f9e
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?opensearch.*?    "number" : "(\d+(?:\.\d+)*)",|s p/OpenSearch/ v/$1/
+# END opensearchproject/opensearch
+
+# BEGIN postgres
+# tested: postgres:15.10 postgres@sha256:d609c3005478af92bddad773423df829b7402ea0b356d5b72edd2fd54d1ad3ea
+# tested: postgres:15.14 postgres@sha256:822f8795764a670160640888508b2a68ea5c4b045012c2de17e1d0447bdbdc99
+# tested: postgres:15.15 postgres@sha256:98fe06b500b5eb29e45bf8c073eb0ca399790ce17b1d586448edc4203627d342
+# tested: postgres:15.16 postgres@sha256:2bc89eed5490967e6b1fa5175d84cb45d65f19fbb8973c7b23450dea785b9505
+# tested: postgres:15.17 postgres@sha256:32016c79bea24c14917660106bc23a03341d94b9983aeb41f4130b4f3fbd6dd0
+# tested: postgres:15.18 postgres@sha256:6eb0add3b77c081df18aa518ce43df58fdcc40f2e6d868a6fd08038dc7acd425
+# tested: postgres:15.19 postgres@sha256:1aac5b49cefd627f02816141ca4ad012d6cc19460dfe02a9b5168a105be3fc53
+# tested: postgres:16.10 postgres@sha256:21f6013073bc6b92830a2129570e2f5ec42a6c734b5a985a41e83aa58f54c3c1
+# tested: postgres:16.11 postgres@sha256:468e1f126ca5af849799cda06ac9b03d8090aae9fa5163408b3e8da44fad0702
+# tested: postgres:16.12 postgres@sha256:23af655ba1ddf74eaa002e3deaf5fce022ab8791672336a7c1fb0ef2d57efb7f
+# tested: postgres:16.13 postgres@sha256:5d143123fdf80462d1778cd4f24b9f7ca13c87174bca19141fb194c5a1ebca59
+# tested: postgres:16.14 postgres@sha256:95206741a5b214807675e14165369d05b93a9cf692223b616d07cca227e74b0b
+# tested: postgres:16.15 postgres@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
+# tested: postgres:16.6 postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+# tested: postgres:17.10 postgres@sha256:7958605b474b3d264a969cb3a123d6aa00ad1e1fe9da8a69984dabb704d93317
+# tested: postgres:17.11 postgres@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+# tested: postgres:17.6 postgres@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+# tested: postgres:17.7 postgres@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4
+# tested: postgres:17.8 postgres@sha256:69dddb030ab69d669d8d7c6abf67aeb448178e5270d5f123a21f4f7ac8b46a24
+# tested: postgres:17.9 postgres@sha256:2a0d0fe14825b0939f78a8cad5cd4e6aa68bf94d0e5dd96e24b6d23af4315545
+# tested: postgres:18.0 postgres@sha256:41fc5342eefba6cc2ccda736aaf034bbbb7c3df0fdb81516eba1ba33f360162c
+# tested: postgres:18.1 postgres@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f
+# tested: postgres:18.2 postgres@sha256:a688ae5c99f86c1424e046ace0de890608cc0ddb5ec8ef72a6ff8305fdc8f4d2
+# tested: postgres:18.3 postgres@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+# tested: postgres:18.4 postgres@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+# tested: postgres:18.6 postgres@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+Signatures TCP KafkaApiVersions
+match postgresql m|^E(?=.*?[\x00\r\n]L2145[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/16.6 or earlier/
+match postgresql m|^E(?=.*?[\x00\r\n]L2147[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/16.10/
+match postgresql m|^E(?=.*?[\x00\r\n]L2149[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/16.11-16.13/
+match postgresql m|^E(?=.*?[\x00\r\n]L2169[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/16.14 or later/
+match postgresql m|^E(?=.*?[\x00\r\n]L2198[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/15.10 or earlier/
+match postgresql m|^E(?=.*?[\x00\r\n]L2200[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/15.14/
+match postgresql m|^E(?=.*?[\x00\r\n]L2202[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/15.15-15.17/
+match postgresql m|^E(?=.*?[\x00\r\n]L2222[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/15.18 or later/
+match postgresql m|^E(?=.*?[\x00\r\n]L679[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/17.9 or earlier/
+match postgresql m|^E(?=.*?[\x00\r\n]L698[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/17.10/
+match postgresql m|^E(?=.*?[\x00\r\n]L703[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/17.11 or later/
+match postgresql m|^E(?=.*?[\x00\r\n]L707[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/18.3 or earlier/
+match postgresql m|^E(?=.*?[\x00\r\n]L726[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/18.4/
+match postgresql m|^E(?=.*?[\x00\r\n]L731[\x00\r\n]).*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/ v/18.6 or later/
+match postgresql m|^E.*?VFATAL.*?RProcessStartupPacket|s p/PostgreSQL/
+# END postgres
+
+# BEGIN prom/prometheus
+# tested: prom/prometheus:v2.55.1 prom/prometheus@sha256:2659f4c2ebb718e7695cb9b25ffa7d6be64db013daba13e05c875451cf51b0d3
+# tested: prom/prometheus:v3.0.1 prom/prometheus@sha256:565ee86501224ebbb98fc10b332fa54440b100469924003359edf49cbce374bd
+Signatures TCP HttpVersion
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?\r\n\r\n\{"version":"(\d+(?:\.\d+)*)","revision":"[0-9a-f]{40}","branch":"[^"]*","buildUser":"[^"]*","buildDate":"[^"]*","goVersion":"go|s p/Prometheus/ v/$1/
+# END prom/prometheus
+
+# BEGIN qdrant/qdrant
+# tested: qdrant/qdrant:v1.11.5 qdrant/qdrant@sha256:7a4788934788a7ed9cbf6b8cc3ca1ee880dcd969cf8c6639dc7d0e446cbd4b47
+# tested: qdrant/qdrant:v1.12.4 qdrant/qdrant@sha256:241edb9d7778327516ef218f8c74e1bd61b5ea42cd4f193cb8d0896199705636
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?qdrant.*?"version":"(\d+(?:\.\d+)*)",|s p/Qdrant/ v/$1/
+Signatures TCP HttpMetrics
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?qdrant.*?version="(\d+(?:\.\d+)*)"\} 1\n|s p/Qdrant/ v/$1/
+# END qdrant/qdrant
+
+# BEGIN quay.io/coreos/etcd
+# tested: quay.io/coreos/etcd:v3.5.16 quay.io/coreos/etcd@sha256:d967d98a12dc220a1a290794711dba7eba04b8ce465e12b02383d1bfbb33e159
+# tested: quay.io/coreos/etcd:v3.5.17 quay.io/coreos/etcd@sha256:a055da833a7c013b836ed0822e8ec1f99b059658be255ad8d0fcd31b635ae3d6
+Signatures TCP HttpVersion
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?"etcdserver":"(\d+(?:\.\d+)*)",|s p/etcd/ v/$1/
+# END quay.io/coreos/etcd
+
+# BEGIN rabbitmq
+# tested: rabbitmq:4.3.6 rabbitmq@sha256:3e5cc23235b0eb850f604e8ace10d9a9b6d05be3e36730e53522ee9ead707a9e
+# tested: rabbitmq:4.3.7 rabbitmq@sha256:2afee120d039c78a16c930036ac47568ed7fc45dabdc56fc3d890d2d9273ac49
+Signatures TCP Amqp091
+match amqp m|^.*?RabbitMQ.*?versionS\x00\x00\x00\x05(\d+(?:\.\d+)*)\x00|s p/RabbitMQ/ v/$1/
+# END rabbitmq
+
+# BEGIN registry
+# tested: registry:3.1.0 registry@sha256:8a7c1aae9db5028cbc1cfe83e5969d270a50e8bc0b72eef3cc5657542ec383c9
+# tested: registry:3.1.1 registry@sha256:325b4b29b041e82803abeb703e201655e4e23ab83264ec1a7c9ddb0a5b14a6e0
+Signatures TCP HttpMissing
+match http m|^HTTP/[^\r\n]*\r\n(?:[^\r\n]+\r\n)*?Docker-Distribution-Api-Version: registry/2\.0\r\n|s p/Docker Registry/
+# END registry
+
+# BEGIN tomcat
+# tested: tomcat:10.1.61 tomcat@sha256:25faef1c4511da46b059ae2afc778461f248bf942b9fc4cdd445b65dc7daf49a
+# tested: tomcat:9.0.123 tomcat@sha256:3f58672d56a92628d88b74e221150680120f17b7b973446736175f420d5c9ff3
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ \r\n.*?lass="line" /><h3>Apache Tomcat/(\d+(?:\.\d+)*)</h3></b|s p/Apache Tomcat/ v/$1/
+Signatures TCP TlsClientHello
+match http m|^HTTP/\d+\.\d+ \d+ \r\n.*?lass="line" /><h3>Apache Tomcat/(\d+(?:\.\d+)*)</h3></b|s p/Apache Tomcat/ v/$1/
+Signatures TCP HttpMissing
+match http m|^HTTP/\d+\.\d+ \d+ \r\n.*?lass="line" /><h3>Apache Tomcat/(\d+(?:\.\d+)*)</h3></b|s p/Apache Tomcat/ v/$1/
+# END tomcat
+
+# BEGIN valkey/valkey
+# tested: valkey/valkey:7.2.7 valkey/valkey@sha256:6954650f4f9679d3773c13de9b7404e92838421870901b83c677c14b1254872f
+# tested: valkey/valkey:8.0.2 valkey/valkey@sha256:57bcc49c6ade1813ef25206c571b65b66bb0094235ff7fb767941622892297d9
+# tested: valkey/valkey:8.1.0 valkey/valkey@sha256:4a53d3f718befc72bdcd4051e63daec3be3f682b2a7d61228a5593bd6b42be57
+Signatures TCP RedisInfo
+match redis m|^.*?valkey_version:(\d+(?:\.\d+)*)\r\n|s p/Valkey/ v/$1/
+# END valkey/valkey
+
+# BEGIN ghcr.io/microsoft/garnet
+# tested: ghcr.io/microsoft/garnet:1.0.44 ghcr.io/microsoft/garnet@sha256:20f12649eee74f196db8c4409954cb8a64a5dfb7dc979d8d8eee87d6e34a874a
+# tested: ghcr.io/microsoft/garnet:1.0.46 ghcr.io/microsoft/garnet@sha256:61e340a8a9dab242a36fa3b3647698360b98b057b0da91c1386871a09af2346b
+# tested: ghcr.io/microsoft/garnet:1.0.6 ghcr.io/microsoft/garnet@sha256:23f7c2d898dd2197b98ccf9c0092e6a1db7f5ae6dc63d158ef57d901816df6c1
+Signatures TCP RedisInfo
+match redis m|^.*?garnet_version:(\d+(?:\.\d+)*)\r\n|s p/Garnet/ v/$1/
+# END ghcr.io/microsoft/garnet
+
+# BEGIN redis
+# tested: redis:6.2.16 redis@sha256:d74db717c8b8a7be8e3cc949b4ad7cf4b87276ff2a47bb487ef0f5f05430c0f9
+# tested: redis:7.2.6 redis@sha256:43c5c111b5b63afce26faea67198f8cf7e63b941460bcfe1525b68a6ad1eef92
+# tested: redis:7.4.1 redis@sha256:bb142a9c18ac18a16713c1491d779697b4e107c22a97266616099d288237ef47
+# tested: redis:8.10.1 redis@sha256:8a1efc5f479551822b47424ccae982026b633f28818eab0387348120a61e10e2
+# tested: redis:8.10.2 redis@sha256:97ec88159e6d7cfb5ddef9015386087d58a912de80112f06ebdfa78fa5989901
+Signatures TCP RedisInfo
+match redis m|^.*?redis_version:(\d+(?:\.\d+)*)\r\n|s p/Redis/ v/$1/
+# END redis
+
+# BEGIN httpd
+# tested: httpd:2.2.34 httpd@sha256:9784d70c8ea466fabd52b0bc8cde84980324f9612380d22fbad2151df9a430eb
+# tested: httpd:2.4.63 httpd@sha256:1ae8051591a5ded56e4a3d7399c423e940e8475ad0e5adb82e6e10893fe9b365
+# tested: httpd:2.4.64 httpd@sha256:ff7da4e158110cff0fdb0951a6859a971f9b4a1a7487427d1e039d640951a7f5
+# tested: httpd:2.4.65 httpd@sha256:f9b88f3f093d925525ec272bbe28e72967ffe1a40da813fe84df9fcb2fad3f30
+# tested: httpd:2.4.66 httpd@sha256:89a0b59e6d7285f00fc8df952a1579c31eb035cbdccb96690051e8bb6432cbea
+# tested: httpd:2.4.67 httpd@sha256:2a7deaaaf357261a1dffcb8fc725f4aaba2af95fbde1a40a68bca7cb0f03594e
+# tested: httpd:2.4.68 httpd@sha256:03f858efb82c25cb0f9962946615cdcdaf26927cb971722149b563197cfd0fdd
+# tested: httpd:2.4.69 httpd@sha256:f6a86043744215e4be90cf8804375d90022a711d892c9aa2d7085c089ee2cb54
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?Server: Apache/(\d+(?:\.\d+)*) \(Unix\)|s p/Apache httpd/ v/$1/
+Signatures TCP TlsClientHello
+match http m|^.*?Server: Apache/(\d+(?:\.\d+)*) \(Unix\)|s p/Apache httpd/ v/$1/
+Signatures TCP HttpMissing
+match http m|^HTTP/\d+\.\d+ \d+ Not Found\r\n.*?Server: Apache/(\d+(?:\.\d+)*) \(Unix\)|s p/Apache httpd/ v/$1/
+# END httpd
+
+# BEGIN influxdb
+# tested: influxdb:2.3.0 influxdb@sha256:a4e31914474d0ccc23bb0d21b21c7c6543d13b117ff5971bbd5e4675d7e1c465
+# tested: influxdb:2.4.0 influxdb@sha256:b57e887fe503121f881561019f39aacba6747c85ebb5bae63cccd63ea515e4d2
+# tested: influxdb:2.5.1 influxdb@sha256:cf3f55ef67ab686029e8cffc2a5da36f8ebe98f07f7c10bba66c9165e2713a3c
+# tested: influxdb:2.6.1 influxdb@sha256:c3431c48e0ddf212ef899ac39034e7b3bacb90a6f4d87b698162ca985041caa8
+# tested: influxdb:2.7.12 influxdb@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2
+# tested: influxdb:2.8.0 influxdb@sha256:e6d293bedc5800bc5f7f61af6335d90a355c78be88fa41e591431ff44df553a5
+# tested: influxdb:2.9.0 influxdb@sha256:05ea1901ea421acf031b74e65b737fc911500e7f61189380596f84da18963fd1
+# tested: influxdb:2.9.1 influxdb@sha256:e4572d094ac3272f06528ea904ce6b4cb3bb19be2db3b3b1acbd27ba5c3a73e2
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?X-Influxdb-Version: v(\d+(?:\.\d+)*)|s p/InfluxDB/ v/$1/
+Signatures TCP HttpHead
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?X-Influxdb-Version: v(\d+(?:\.\d+)*)|s p/InfluxDB/ v/$1/
+Signatures TCP HttpMissing
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?X-Influxdb-Version: v(\d+(?:\.\d+)*)|s p/InfluxDB/ v/$1/
+# END influxdb
+
+# BEGIN traefik
+# tested: traefik:v3.6.25 traefik@sha256:31267173a15b4944e797a76ffd9c419707c8d8b32fe5b610f80cd0cfa05f372d
+# tested: traefik:v3.7.11 traefik@sha256:5203c3f39ca70de6790d964624e042463ffbd57715bc82be155cf224c0dd5144
+# tested: traefik:v3.7.12 traefik@sha256:9c2a54d87f76f5c2f5f2682c68394af92fb12c0a2686798d6462a3f84bd78eaf
+# tested: traefik:v3.7.13 traefik@sha256:24841fe2de7304c149343d877d2923b4c8800a38ba015dea9174c23b20e344a0
+# tested: traefik:v3.7.14 traefik@sha256:575fa15b135078fe5e50aa847987d96dbddd7b093c172429618404df73f3fa7c
+# tested: traefik:v3.7.15 traefik@sha256:0f6150202bc1fed72a7bd2107460eaa510e5b8a905f3fdb5b84f2c8619c33368
+# tested: traefik:v3.7.16 traefik@sha256:1336e85aaed293bd63d005086e0dd013b04078b26aaeb1c18b26a2f928af7e65
+# tested: traefik:v3.7.17 traefik@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a
+Signatures TCP TlsClientHello
+match http m|^\x16\x03[\x01-\x04].*?\x06\x03U\x04\x03\x13\x14TRAEFIK DEFAULT CERT|s p/Traefik/
+# END traefik
+
+# BEGIN elasticsearch
+# tested: elasticsearch:9.5.2 elasticsearch@sha256:d768a0096542cf868dae37ad4bee528b8dc15d0476d4a82e1f98f17950dd0f80
+# tested: elasticsearch:9.5.3 elasticsearch@sha256:e23d4758358a4e356cc2ef3259a5a6f345cacc1722c10dffe6d7150a1a78e52f
+Signatures TCP TlsClientHello
+match http m|^\x16\x03[\x01-\x04].*?Elasticsearch security auto-configuration HTTP CA|s p/Elasticsearch/
+match elasticsearch m|^\x16\x03[\x01-\x04].*?Elasticsearch security auto-configuration transport CA|s p/Elasticsearch/
+# END elasticsearch
+
+# BEGIN gitea/gitea
+# tested: gitea/gitea:1.20.6 gitea/gitea@sha256:fd4b4cbfb1b1e0080e41580da42a5d4e6fff58467d012f14e4ffaa81944e2d8b
+# tested: gitea/gitea:1.21.11 gitea/gitea@sha256:0056032dc8c6ab70583e4a105b9ee0dc72dce4f4fbc8022c98bcec46b0273883
+# tested: gitea/gitea:1.22.6 gitea/gitea@sha256:538658de667c5d098a274f2f63aa6ec891d88f670cdd5282cf27221ba747dda4
+# tested: gitea/gitea:1.23.8 gitea/gitea@sha256:8b5a98abe52dacbead16eb4179c9abb7c217d523df3a75901343906ae7853357
+# tested: gitea/gitea:1.24.7 gitea/gitea@sha256:918955f16b1e91732af6c449bb2db3a34271748dbed1ccfbae48f8a2fb5480b8
+# tested: gitea/gitea:1.25.5 gitea/gitea@sha256:f846d26a4fc389c5806a580a765e00bfdd1fd181e6f2060da98ea2669d914472
+# tested: gitea/gitea:1.26.4 gitea/gitea@sha256:8e25c717b8f748445e15ec46e0390f577cb628101184cb0a150d1dae126c1f39
+# tested: gitea/gitea:1.27.3 gitea/gitea@sha256:87a67ee09d3ae0d1df5fda5dcda3e2a1f9236a45b0a59025d6e00e46adc43bef
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?gitea.*?ionEncoded: encodeURIComponent\('(\d+(?:\.\d+)*)'\),|s p/Gitea/ v/$1/
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n(?:[^\r\n]+\r\n)*?Set-Cookie: i_like_gitea=|s p/Gitea/
+# END gitea/gitea
+
+# BEGIN surrealdb/surrealdb
+# tested: surrealdb/surrealdb:v2.0.4 surrealdb/surrealdb@sha256:88c3fab9a0d7dbace30ee19ee2f437133cfa23861873847a188f72cad1699390
+# tested: surrealdb/surrealdb:v2.1.4 surrealdb/surrealdb@sha256:51769e7578580549a988621cd4699408c118127991a0a5b9ce8b485e7af7ae33
+# tested: surrealdb/surrealdb:v2.2.8 surrealdb/surrealdb@sha256:477f20dfa851c99b5dbeacdfe3bd5f2aeb1b8d731e0cfd0e486dcda4724256b0
+# tested: surrealdb/surrealdb:v2.3.10 surrealdb/surrealdb@sha256:e3322f21b3135dd4893e6487874481333b03bc731d7da200d716a8564b4f0a92
+# tested: surrealdb/surrealdb:v2.4.1 surrealdb/surrealdb@sha256:cb06f83535d4b7790f16e1632cef2347718d62d18629d595383f43ff9e0ee794
+# tested: surrealdb/surrealdb:v2.5.0 surrealdb/surrealdb@sha256:9dc8a49cdb00014e14624e69647c8683b3bc6b68d0dc04faa835ae35e899c0e4
+# tested: surrealdb/surrealdb:v2.6.5 surrealdb/surrealdb@sha256:d653f6c8a89e81f865ee31cd2f587c50f50ace922175e04150b1e385d2f86011
+# tested: surrealdb/surrealdb:v2.7.0 surrealdb/surrealdb@sha256:e5d7387e3727bbe2f7cd6d869e48cd34777272258572ead37c9656b25f745723
+Signatures TCP HttpRoot
+match http m|^.*?surreal-version: surrealdb-(\d+(?:\.\d+)*)\r\n|s p/SurrealDB/ v/$1/
+Signatures TCP HttpMissing
+match http m|^HTTP/\d+\.\d+ \d+ Not Found\r\n.*?surreal-version: surrealdb-(\d+(?:\.\d+)*)\r\n|s p/SurrealDB/ v/$1/
+Signatures TCP HttpHead
+match http m|^.*?surreal-version: surrealdb-(\d+(?:\.\d+)*)\r\n|s p/SurrealDB/ v/$1/
+# END surrealdb/surrealdb
+
+# BEGIN adminer
+# tested: adminer:6.0.1 adminer@sha256:51262b555d9e8ac3e1fa197eec41a3f47d05aea5520ac2ccc78a03ffc7d39b3a
+# tested: adminer:6.1.2 adminer@sha256:251295c1cd51d3889f1c42ffa4864b24eeab51f0caf395cfe5bf4726c5ec9a2a
+# tested: adminer:6.2.0 adminer@sha256:400af848ac3f57938abde4867677df1b195674d232c8896a27d111d04b9c088c
+# tested: adminer:6.3.0 adminer@sha256:3a07decd833c2375ea749aa8018250c1db4859a78bd55354f797bfb591733233
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?Adminer.*?="\?file=default\.css&amp;version=(\d+(?:\.\d+)*)|s p/Adminer/ v/$1/
+Signatures TCP HttpMissing
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?Adminer.*?th\?file=default\.css&amp;version=(\d+(?:\.\d+)*)|s p/Adminer/ v/$1/
+Signatures TCP HttpConsole
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?Adminer.*?le\?file=default\.css&amp;version=(\d+(?:\.\d+)*)|s p/Adminer/ v/$1/
+# END adminer
+
+# BEGIN kong
+# tested: kong:3.6.1 kong@sha256:a42d2b4503e7b6674ca7914883bdb0d2274b806b0e397a6af28d1dd57aafce4e
+# tested: kong:3.7.1 kong@sha256:5d46b1fcb0c29a1e5739499ca8d7af9ce6a6531ab37d9ae42f49478103a4c4dc
+# tested: kong:3.8.0 kong@sha256:c36bf02a89bd660b785986b40c0e5e139f45b8552fa6da199f05061e1f0bfa22
+# tested: kong:3.9.4 kong@sha256:c1f5fbb80cd666b4b29b4e97875ecd64d93b01b23fb3083bc3e424b3bad5fdd5
+Signatures TCP HttpRoot
+match http m|^.*?Server: kong/(\d+(?:\.\d+)*)\r\n|s p/Kong/ v/$1/
+Signatures TCP TlsClientHello
+match http m|^.*?Server: kong/(\d+(?:\.\d+)*)\r\n|s p/Kong/ v/$1/
+Signatures TCP HttpHead
+match http m|^.*?Server: kong/(\d+(?:\.\d+)*)\r\n|s p/Kong/ v/$1/
+# END kong
+
+# BEGIN mongo-express
+# tested: mongo-express:0.49.0 mongo-express@sha256:6dad01e71ce0046b606871fb8bd7f5671ad6cc6003cddbd38552d22622565322
+# tested: mongo-express:0.54.0 mongo-express@sha256:effdf4c7665bbcbdd72adcb0b074c7f29583affb6eb37e2deea284c1a4400bda
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ [^\r\n]*\r\n(?:[^\r\n]+\r\n)*?Set-Cookie: mongo-express=|s p/mongo-express/
+# END mongo-express
+
+# BEGIN zookeeper
+# tested: zookeeper:3.6.4 zookeeper@sha256:562211796bb63767ddf8ba35e18da9a3fe8b7489a00c7905068825603d512e46
+# tested: zookeeper:3.7.2 zookeeper@sha256:6c5ec2f492ab361c4adfe02ea87ea928a3461e1897e81868e09ee9ffbfac8e58
+# tested: zookeeper:3.8.7 zookeeper@sha256:05c6c9e270ae7b796e2c97e7df6d778d0e6640abaa6d3553e3d66529d271402e
+# tested: zookeeper:3.9.6 zookeeper@sha256:bbf678337a9242fcb6e49e51193855078ec515251cf11fe0bcfabae6a10e040a
+Signatures TCP ZookeeperSrvr
+match zookeeper m|^Zookeeper version: (\d+(?:\.\d+)*)-|s p/ZooKeeper/ v/$1/
+# END zookeeper
+
+# BEGIN wordpress
+# tested: wordpress:7.0.3 wordpress@sha256:a09147f15a882b956f67a617e9e1e053adf9322c45c797c2ff7c0e66522bf204
+# tested: wordpress:7.0.4 wordpress@sha256:b427cec767f5de2aa649390cb8805aa1fe320e1e0d57fc1f467754edb6cc0a49
+# tested: wordpress:7.1.0 wordpress@sha256:edeeae67330a6c739b030e7eeaaaf6d60e8f17533a4f6217d20f89c04061952c
+# tested: wordpress:7.1.1 wordpress@sha256:51464c8fdb100c5cd2ebfaec1834cf111d993bc4929ef2330c1cc721eda0fc30
+# tested: wordpress:7.1.2 wordpress@sha256:e04cf657f24889e96b5544828cdd5a92a0b51819f3e1899183f9be6ea0485edf
+# tested: wordpress:7.1.3 wordpress@sha256:8901759bfbb7ebc567dbc44a244c0d96d720d0a67c17bc4f42ec355ddba2e863
+# tested: wordpress:7.1.4 wordpress@sha256:6888208af0e3cb93af427c13a434273b07ba353ce9e2d5a29abe3031bb28ea3a
+Signatures TCP HttpWordPressSetup
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?WordPress.*?/wp-includes/css/dashicons\.min\.css\?ver=(\d+(?:\.\d+)*)'|s p/WordPress/ v/$1/
+Signatures TCP HttpRoot
+match http m|^H.*?Location: http://localhost/wp-admin/setup-config\.php|s p/WordPress/
+# END wordpress
+
+# BEGIN nextcloud
+# tested: nextcloud:35.0.0 nextcloud@sha256:23c101539e295aaf83888c9c1cae7df3fb6ce80b9ea9310248dad46af8c89936
+# tested: nextcloud:35.0.1 nextcloud@sha256:8f2f0e93aca5e9457019933936dea1f313052e72c696b4aecb31580a208b859f
+# tested: nextcloud:35.0.2 nextcloud@sha256:d88929dc8386420b8963f86cabb667fdaf733eef9dcf8fc98e226801a32c023c
+Signatures TCP HttpNextcloudStatus
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?\{"installed":.*?"versionstring":"(\d+(?:\.\d+)*)".*?"productname":"Nextcloud"|s p/Nextcloud/ v/$1/
+Signatures TCP HttpRoot
+match http m|^H.*?X-Permitted-Cross-Domain-Policies: none.*?<html class="ng-csp" data-placeholder-focus="false" lang="en" data-locale="en" translate="no" >|s p/Nextcloud/
+# END nextcloud
+
+# BEGIN solr
+# tested: solr:10.0.0 solr@sha256:56c09c83513c71f08792cc40f3f52102a881b8ed35e99e966dd9bf21bee0949a
+# tested: solr:10.1.0 solr@sha256:81e75780e0f3a3ea2d38eafdb6ec16b2028af9374f6c0b85485f8f2e5dd97beb
+Signatures TCP HttpSolrSystem
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?"solr-spec-version":"(\d+(?:\.\d+)*)"|s p/Apache Solr/ v/$1/
+Signatures TCP HttpRoot
+match http m|^H.*?Location: /solr/|s p/Apache Solr/
+# END solr
+
+# BEGIN ghost
+# tested: ghost:6.73.0 ghost@sha256:3e62a20e7f172af9c313bcd74c67098359c4fa7f7121a20ebd740c9f6cd0c0b9
+# tested: ghost:6.74.0 ghost@sha256:bee5368f718f04ea85129045588a0afc6e6effc3bb0a369e8859337bc19d8b9b
+# tested: ghost:6.75.0 ghost@sha256:6303736accca40f3057b30b7c7230a66be2e263402f5cac7cda4466915a5b9bd
+Signatures TCP HttpRoot
+match http m|^HTTP/\d+\.\d+ \d+ OK\r\n.*?<meta name="generator" content="Ghost (\d+\.\d+)">|s p/Ghost/ v/$1.x/
+# END ghost
